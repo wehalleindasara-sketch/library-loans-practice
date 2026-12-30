@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Library</title></head>
+<body style="font:18px sans-serif; max-width:32em; margin:2em auto; padding:0 1em">
+<h1>Borrow a book</h1>
+<form method="post" action="/borrow">
+  <p><label>Member name <input name="member" required></label></p>
+  <p><label>Book <select name="book">{% for book in books %}<option>{{ book }}</option>{% endfor %}</select></label></p>
+  <button>Borrow</button>
+</form>
+<p>Version {{ version }}</p>
+</body>
+</html>
