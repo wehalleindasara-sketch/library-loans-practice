@@ -47,3 +47,11 @@ def test_borrow_on_the_website(client):
 
 def test_health_shows_the_version(client):
     assert client.get("/health").json["status"] == "ok"
+
+def test_a_member_can_have_three_books_but_not_four(db):
+    loans.borrow(db, "nila", "atlas", TODAY)
+    loans.borrow(db, "nila", "cookbook", TODAY)
+    loans.borrow(db, "nila", "poems", TODAY)
+
+    with pytest.raises(loans.Refused):
+        loans.borrow(db, "nila", "robots", TODAY)
