@@ -1,13 +1,27 @@
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Library</title></head>
-<body style="font:18px sans-serif; max-width:32em; margin:2em auto; padding:0 1em">
+{% extends "base.html" %}
+{% block title %}Borrow a book | Library{% endblock %}
+{% block content %}
 <h1>Borrow a book</h1>
+<p class="lead">Keep it for {{ days }} days. After that, a late book costs £{{ "%.2f"|format(fine) }} for each day.</p>
+
 <form method="post" action="/borrow">
-  <p><label>Member name <input name="member" required></label></p>
-  <p><label>Book <select name="book">{% for book in books %}<option>{{ book }}</option>{% endfor %}</select></label></p>
-  <button>Borrow</button>
+  <fieldset>
+    <legend>Choose a book</legend>
+    <div class="shelf">
+      {% for book in books %}
+      <label class="book spine-{{ loop.index }}{% if not book.left %} out{% endif %}">
+        <input type="radio" name="book" value="{{ book.name }}" required {% if not book.left %}disabled{% endif %}>
+        <span class="cover" aria-hidden="true">{{ book.name[0]|upper }}</span>
+        <span class="name">{{ book.name|capitalize }}</span>
+        <span class="left">{% if book.left %}{{ book.left }} of {{ book.copies }} left{% else %}All copies are out{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="who">
+    <label for="member">Your member name</label>
+    <input id="member" name="member" required maxlength="40" autocomplete="username">
+    <button>Borrow this book</button>
+  </div>
 </form>
-<p>Version {{ version }}</p>
-</body>
-</html>
+{% endblock %}

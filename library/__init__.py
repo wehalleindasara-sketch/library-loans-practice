@@ -25,20 +25,27 @@ def create_app(database=None):
         if "db" in g:
             g.pop("db").close()
 
+    @app.context_processor
+    def version():
+        return {"version": VERSION}
+
     with app.app_context():
         loans.create_tables(db())
 
     @app.get("/")
     def home():
-        return render_template("home.html", books=loans.BOOKS, version=VERSION)
+        books = [{"name": book, "copies": copies, "left": loans.copies_left(db(), book)}
+                 for book, copies in loans.BOOKS.items()]
+        return render_template("home.html", books=books, days=loans.LOAN_DAYS, fine=loans.FINE_FOR_A_DAY)
 
     @app.post("/borrow")
     def borrow():
         try:
             due = loans.borrow(db(), request.form["member"], request.form["book"], date.today())
         except loans.Refused as reason:
-            return render_template("message.html", text=str(reason)), 409
-        return render_template("message.html", text=f"Please bring it back by {due}.")
+            return render_template("message.html", ok=False, title="Sorry, not this time", text=str(reason)), 409
+        return render_template("message.html", ok=True, title="Enjoy your book",
+                               text=f"Please bring it back by {due:%d %B %Y}.")
 
     @app.get("/member/<member>")
     def member_loans(member):
