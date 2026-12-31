@@ -4,6 +4,7 @@ from datetime import timedelta
 BOOKS = {"atlas": 1, "cookbook": 2, "poems": 3, "robots": 2}     # book: number of copies
 LOAN_DAYS = 14
 FINE_FOR_A_DAY = 0.20
+MAX_BOOKS = 3
 
 
 class Refused(Exception):
@@ -31,10 +32,14 @@ def borrow(db, member, book, today):
         raise Refused("We do not have this book.")
     if copies_left(db, book) == 0:
         raise Refused("All copies are out at the moment.")
+    if len(open_loans(db, member)) >= MAX_BOOKS:
+        raise Refused(f"You can have at most {MAX_BOOKS} books at a time.")
     due = today + timedelta(days=LOAN_DAYS)
     db.execute("INSERT INTO loans (member, book, due) VALUES (?, ?, ?)", (member, book, due.isoformat()))
     db.commit()
     return due
+
+
 
 
 def fine(due, returned):
